@@ -18,6 +18,10 @@ A 10-question space exploration quiz in a single, dependency-free `index.html`.
 
 Open `index.html` in any modern browser. No server, build step or dependencies are needed.
 
+## Live site
+
+Play it at https://shakerg.github.io/space-quiz/. Every push to `main` deploys `index.html` to GitHub Pages through `.github/workflows/pages.yml`; pull requests run the build job only.
+
 ## Customize
 
 Questions live in the `questions` array in the `<script>` block of `index.html`. Each entry has a `category`, `question`, four `answers`, the `correct` answer index and a `fact` shown after answering. The total of 10 is also hard-coded in a few places in the markup and script; see `.github/copilot-instructions.md`.
