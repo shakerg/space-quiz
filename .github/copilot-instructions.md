@@ -12,7 +12,7 @@ There are no build, lint, or test commands. Open `index.html` in the integrated 
 
 - `<style>` → `<main>` markup → `<script>`, all in `index.html`.
 - `questions` array in the script is the only data source. Each item: `{ category, question, answers: [4 strings], correct: <index>, fact }`.
-- State is three globals: `current`, `score`, `answered`.
+- State is four globals: `current`, `score`, `answered`, and `missed` (`{ item, selected }` for each wrong answer, rendered by `renderDebrief()` on the results screen).
   - `renderQuestion(focus)` rebuilds the answer buttons and resets feedback.
   - `selectAnswer(index)` scores, marks buttons `.correct`/`.wrong`, shows the fact in `#feedback`, and enables `#next`.
   - The `#next` handler advances or swaps `#quiz` for `#results` (emoji, title, message chosen by score thresholds 8 and 5).

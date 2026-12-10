@@ -9,6 +9,7 @@ A 10-question space exploration quiz in a single, dependency-free `index.html`.
 - Progress bar
 - Animated feedback: green for a correct answer, a red shake for a wrong one, plus a short fact after each question
 - Results screen with an emoji reaction based on your score
+- Mission debrief on the results screen listing each missed question with your answer, the correct answer and the fact
 - Purple theme that follows your system's light/dark setting
 - Keyboard accessible, screen-reader friendly, and respects reduced-motion preferences
 
