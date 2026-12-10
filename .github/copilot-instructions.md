@@ -17,6 +17,7 @@ There are no build, lint, or test commands. Open `index.html` in the integrated 
   - `selectAnswer(index)` scores, marks buttons `.correct`/`.wrong`, shows the fact in `#feedback`, and enables `#next`.
   - The `#next` handler advances or swaps `#quiz` for `#results` (emoji, title, message chosen by score thresholds 8 and 5).
   - `#restart` resets state.
+  - A document `keydown` listener maps `A`–`D` / `1`–`4` to `selectAnswer(index)` while unanswered, and `Enter` to `#next` after answering (skipped when a button has focus, since it activates natively). It ignores Ctrl/Cmd/Alt combos and the results screen. Answer buttons carry matching `aria-keyshortcuts`; the `.hint` in `.card-footer` advertises the keys.
 - The question count of 10 is also hard-coded outside the array: `<progress max="10">`, the `/ 10` unit in the stats readout, the `of 10` progress text, and the `/ 10` results total. Update all of them if the count changes.
 
 ## Conventions
