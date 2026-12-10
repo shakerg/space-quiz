@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Orbit — Space Exploration Quiz</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3efff;
+      background: #100d1c;
+      font-size: 15px;
+      --panel: #1c172b;
+      --option: #241e35;
+      --border: #3a304e;
+      --muted: #b7accb;
+      --accent: #c2a5ff;
+      --green: #8be6b2;
+      --red: #ffa6b7;
+      --screen: #130f20;
+      --scan: #c2a5ff0a;
+      --screen-glow: #8659e01f;
+      --value-glow: #c2a5ff59;
+      --screen: #130f20b3;
+      --console: #0d0a18;
+      --console-edge: #c2a5ff14;
+      --nebula-a: #8659e055;
+      --nebula-b: #3b6fd033;
+      --star: #e6dcffcc;
+      --sweep: #c2a5ff14;
+      --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='36'%3E%3Cpath d='M10.39 0 20.78 6v12l-10.39 6L0 18V6zM10.39 24v12' fill='none' stroke='%23c2a5ff' stroke-opacity='.3'/%3E%3C/svg%3E");
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 12%, #56307c40, transparent 53%); }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image: radial-gradient(1px 1px at 12% 18%, #cbb8ec99 99%, transparent),
+        radial-gradient(1px 1px at 78% 30%, #cbb8ec77 99%, transparent),
+        radial-gradient(1px 1px at 33% 73%, #cbb8ec66 99%, transparent);
+      background-size: 230px 270px, 310px 330px, 370px 390px;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    main { width: min(100% - 40px, 590px); margin: 0 auto; padding: 38px 0 25px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 750; letter-spacing: -.7px; }
+    .brand svg { color: var(--accent); }
+    .brand span { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 2px; margin-left: auto; }
+    .intro { text-align: center; margin: 28px 0; position: relative; }
+    .planet { width: 140px; height: 100px; display: block; margin: 0 auto 15px; overflow: visible; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 2.2px; font-size: 10px; font-weight: 700; }
+    h1 { font-size: clamp(29px, 6vw, 38px); letter-spacing: -1.5px; line-height: 1.15; margin: 12px 0; }
+    .intro p { color: var(--muted); margin: 0; line-height: 1.6; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: 0 20px 70px #00000025; }
+    .stats { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 14px; padding: 10px; border: 1px solid var(--border); border-radius: 12px;
+      background:
+        radial-gradient(1px 1px at 18% 30%, var(--star) 99%, transparent),
+        radial-gradient(1.5px 1.5px at 63% 22%, var(--star) 99%, transparent),
+        radial-gradient(1px 1px at 84% 78%, var(--star) 99%, transparent),
+        radial-gradient(1px 1px at 42% 86%, var(--star) 99%, transparent),
+        radial-gradient(ellipse at 12% 0%, var(--nebula-a), transparent 60%),
+        radial-gradient(ellipse at 95% 110%, var(--nebula-b), transparent 55%),
+        var(--hex) 0 0 / 21px 36px,
+        var(--console);
+      box-shadow: inset 0 0 0 1px var(--console-edge), inset 0 0 30px var(--screen-glow); }
+    .stats::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, var(--sweep), transparent) no-repeat; background-size: 35% 100%; animation: sweep 6s linear infinite; }
+    .stats::after { content: ""; position: absolute; inset: 5px; pointer-events: none; border-radius: 8px;
+      background:
+        linear-gradient(var(--accent), var(--accent)) top left / 10px 1.5px, linear-gradient(var(--accent), var(--accent)) top left / 1.5px 10px,
+        linear-gradient(var(--accent), var(--accent)) top right / 10px 1.5px, linear-gradient(var(--accent), var(--accent)) top right / 1.5px 10px,
+        linear-gradient(var(--accent), var(--accent)) bottom left / 10px 1.5px, linear-gradient(var(--accent), var(--accent)) bottom left / 1.5px 10px,
+        linear-gradient(var(--accent), var(--accent)) bottom right / 10px 1.5px, linear-gradient(var(--accent), var(--accent)) bottom right / 1.5px 10px;
+      background-repeat: no-repeat; opacity: .55; }
+    .console-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between; padding: 2px 6px 0; color: var(--muted); font: 600 9px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 1.8px; text-transform: uppercase; }
+    .console-head .live { color: var(--green); }
+    .readout { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 3px; min-width: 112px; padding: 8px 12px 7px; border: 1px solid var(--border); border-radius: 8px; background: repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px), var(--screen); box-shadow: inset 0 0 18px var(--screen-glow); backdrop-filter: blur(2px); }
+    @keyframes sweep { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+    .readout::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .45; }
+    .readout-score { text-align: right; align-items: flex-end; }
+    .readout .label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: 1.6px; text-transform: uppercase; }
+    .readout .value { display: flex; align-items: baseline; gap: 5px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .readout strong { color: var(--accent); font-size: 20px; font-weight: 650; line-height: 1.1; text-shadow: 0 0 10px var(--value-glow); }
+    .readout .unit { color: var(--muted); font-size: 11px; }
+    .led { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2.4s ease-in-out infinite; }
+    .readout-score.bump strong { animation: bump .5s ease; }
+    @keyframes blink { 50% { opacity: .35; } }
+    @keyframes bump { 30% { color: var(--green); transform: scale(1.18); } }
+    .readout strong { display: inline-block; transform-origin: right center; }
+    progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 8px; overflow: hidden; background: var(--border); accent-color: #b58aff; }
+    progress::-webkit-progress-bar { background: var(--border); }
+    progress::-webkit-progress-value { background: linear-gradient(90deg, #8659e0, #ceaaff); transition: width .4s ease; border-radius: 8px; }
+    progress::-moz-progress-bar { background: #b58aff; }
+    .question-meta { display: flex; align-items: center; gap: 7px; margin: 27px 0 10px; color: var(--accent); font-size: 10px; letter-spacing: 1.7px; font-weight: 650; text-transform: uppercase; }
+    .question-meta::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    h2 { font-size: 23px; letter-spacing: -.55px; line-height: 1.4; margin: 0 0 22px; font-weight: 650; }
+    h2:focus { outline: none; }
+    .answers { display: grid; gap: 10px; }
+    .answer { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; min-height: 55px; color: inherit; background: var(--option); transition: background .2s, border-color .2s, transform .2s; }
+    .answer:not(:disabled):hover { background: #a175e51a; border-color: #a17bdb; transform: translateX(3px); }
+    .letter { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); font-size: 11px; flex-shrink: 0; }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct { background: #46c68417; border-color: #58be87; color: var(--green); animation: celebrate .5s ease; }
+    .answer.wrong { background: #f16a8717; border-color: #de768c; color: var(--red); animation: shake .4s ease; }
+    .answer.correct .letter { color: var(--green); border-color: #58be87; }
+    .answer.wrong .letter { color: var(--red); border-color: #de768c; }
+    .feedback { font-size: 13px; line-height: 1.6; margin-top: 18px; padding: 14px 16px; border-radius: 9px; background: var(--option); }
+    .feedback strong { display: block; margin-bottom: 3px; }
+    .feedback p { margin: 0; color: var(--muted); }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .hint { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .primary { color: #fff; background: #8052cf; border: 1px solid #aa7deb; padding: 12px 18px; border-radius: 9px; font-weight: 600; font-size: 13px; white-space: nowrap; transition: background .2s, transform .2s; }
+    .primary:not(:disabled):hover { background: #9565e4; transform: translateY(-1px); }
+    .primary:disabled { opacity: .4; cursor: not-allowed; }
+    footer { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 10px; letter-spacing: .5px; margin-top: 23px; }
+    footer i { width: 5px; height: 5px; border-radius: 50%; background: #96c5a5; }
+    .result { text-align: center; padding: 12px 0; }
+    .result .emoji { display: block; font-size: 62px; margin-bottom: 18px; animation: celebrate .6s ease; }
+    .result h2 { font-size: 30px; margin: 13px 0; }
+    .result p { color: var(--muted); line-height: 1.7; max-width: 380px; margin: 0 auto; }
+    .result-score { font-size: 66px; color: var(--accent); font-weight: 750; letter-spacing: -4px; margin: 24px 0 3px; }
+    .result-score span { font-size: 25px; color: var(--muted); letter-spacing: -1px; }
+    .result .primary { margin-top: 27px; min-width: 180px; }
+    [hidden] { display: none !important; }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes celebrate { 40% { transform: scale(1.025); box-shadow: 0 0 22px #73e5a82a; } }
+    @media (prefers-color-scheme: light) {
+      :root { color: #30243f; background: #f5f1fc; --panel: #ffffff; --option: #f7f4fc; --border: #dfd6ed; --muted: #746582; --accent: #7144b3; --green: #197342; --red: #b62d4a; --screen: #fbf9fec7; --scan: #7144b30a; --screen-glow: #7144b310; --value-glow: transparent;
+        --console: #f4effb; --console-edge: #7144b314; --nebula-a: #b48cf044; --nebula-b: #8fb0f033; --star: #7144b366; --sweep: #7144b312;
+        --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='36'%3E%3Cpath d='M10.39 0 20.78 6v12l-10.39 6L0 18V6zM10.39 24v12' fill='none' stroke='%237144b3' stroke-opacity='.22'/%3E%3C/svg%3E"); }
+      body { background: radial-gradient(ellipse at 50% 10%, #dbc4ff77, transparent 55%); }
+    }
+    @media (max-width: 480px) { main { width: calc(100% - 28px); padding-top: 25px; } .card { padding: 21px; } .brand span { font-size: 9px; } .intro { margin: 22px 0; } h2 { font-size: 21px; } .hint { max-width: 120px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="7" stroke="currentColor" stroke-width="1.7"/><ellipse cx="13" cy="13" rx="14" ry="4" transform="rotate(-35 13 13)" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>
+      orbit<span>THE EXPLORER SERIES</span>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <svg class="planet" viewBox="0 0 180 125" fill="none" aria-hidden="true">
+        <defs><linearGradient id="planet" x1="60" y1="20" x2="130" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#dcc1ff"/><stop offset=".48" stop-color="#9762dd"/><stop offset="1" stop-color="#3b225f"/></linearGradient><clipPath id="sphere"><circle cx="90" cy="61" r="40"/></clipPath></defs>
+        <circle cx="90" cy="61" r="54" stroke="#a580d9" stroke-opacity=".12" stroke-dasharray="2 6"/>
+        <circle cx="90" cy="61" r="40" fill="url(#planet)"/>
+        <g clip-path="url(#sphere)" stroke="#d7b4ff" stroke-opacity=".2" stroke-width="8"><path d="M37 35Q95 74 142 30M35 55Q95 94 145 50M38 81Q95 115 147 76"/></g>
+        <path d="M53 51C-4 90 38 116 111 82C181 50 177 20 127 38" stroke="#c3a0f4" stroke-width="5"/>
+        <path d="M53 51C-4 90 38 116 111 82" stroke="#ede0ff" stroke-opacity=".5" stroke-width="1.5"/>
+        <path d="M149 14v10m-5-5h10M27 29v6m-3-3h6" stroke="#d4b8ff" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="147" cy="98" r="2" fill="#a888d8"/><circle cx="35" cy="105" r="1.5" fill="#a888d8"/>
+      </svg>
+      <div class="eyebrow">A little curiosity. A whole universe.</div>
+      <h1>How far will your knowledge go?</h1>
+      <p>Ten questions. One cosmic adventure.<br>Let's see what you know about the great beyond.</p>
+    </section>
+    <section class="card" aria-label="Space exploration quiz">
+      <div id="quiz">
+        <div class="stats" role="group" aria-label="Mission telemetry">
+          <div class="console-head" aria-hidden="true"><span>Mission telemetry · Orbit-1</span><span class="live">● Link live</span></div>
+          <div class="readout"><span class="label"><span class="led" aria-hidden="true"></span>Question</span><span class="value"><strong id="question-number">01</strong><span class="unit">/ 10</span></span></div>
+          <div class="readout readout-score"><span class="label">Score</span><span class="value"><strong id="score">0</strong><span class="unit">pts</span></span></div>
+        </div>
+        <progress id="progress" value="0" max="10" aria-label="Questions completed">0 of 10</progress>
+        <div class="question-meta" id="category"></div>
+        <h2 id="question" tabindex="-1"></h2>
+        <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="card-footer"><span class="hint">Take your time.<br>Even astronauts start somewhere.</span><button class="primary" id="next" disabled>Next question &nbsp; →</button></div>
+      </div>
+      <div id="results" class="result" hidden>
+        <span class="emoji" id="emoji" aria-hidden="true"></span>
+        <div class="eyebrow">Mission complete</div>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result-message"></p>
+        <div class="result-score" id="result-score"></div>
+        <p>correct answers out of 10</p>
+        <button class="primary" id="restart">Explore again &nbsp; ↻</button>
+      </div>
+    </section>
+    <footer><i aria-hidden="true"></i> STAY CURIOUS. KEEP EXPLORING.</footer>
+  </main>
+  <script>
+    const questions = [
+      { category: "Our solar system", question: "Which planet is known as the Red Planet?", answers: ["Venus", "Mars", "Jupiter", "Mercury"], correct: 1, fact: "Iron minerals in the Martian soil oxidize, giving Mars its distinctive rusty red color." },
+      { category: "One giant leap", question: "Who was the first person to walk on the Moon?", answers: ["Yuri Gagarin", "Buzz Aldrin", "Neil Armstrong", "Michael Collins"], correct: 2, fact: "Neil Armstrong stepped onto the Moon on July 20, 1969, during the Apollo 11 mission." },
+      { category: "Planetary wonders", question: "Which is the largest planet in our solar system?", answers: ["Saturn", "Neptune", "Earth", "Jupiter"], correct: 3, fact: "Jupiter is so large that more than 1,300 Earths could fit inside it by volume." },
+      { category: "Life in orbit", question: "What keeps astronauts in orbit around Earth?", answers: ["Earth's gravity", "A lack of gravity", "The Moon's magnetism", "Solar wind"], correct: 0, fact: "Astronauts are in continuous free fall. Gravity pulls them toward Earth while their sideways speed keeps them in orbit." },
+      { category: "Robotic explorers", question: "Which rover landed on Mars in February 2021?", answers: ["Curiosity", "Opportunity", "Perseverance", "Spirit"], correct: 2, fact: "Perseverance landed in Jezero Crater to search for signs of ancient microbial life and collect rock samples." },
+      { category: "Our cosmic neighborhood", question: "What is the name of the galaxy we call home?", answers: ["Andromeda", "The Milky Way", "Triangulum", "The Whirlpool Galaxy"], correct: 1, fact: "Our solar system sits in the Orion Spur of the Milky Way, a barred spiral galaxy." },
+      { category: "Beyond the visible", question: "The James Webb Space Telescope primarily observes which kind of light?", answers: ["Gamma rays", "Radio waves", "Ultraviolet light", "Infrared light"], correct: 3, fact: "Infrared observations help Webb study distant galaxies and peer through dust where stars and planets form." },
+      { category: "Pioneers of space", question: "Who became the first human to travel into space?", answers: ["Yuri Gagarin", "Alan Shepard", "John Glenn", "Valentina Tereshkova"], correct: 0, fact: "Yuri Gagarin orbited Earth aboard Vostok 1 on April 12, 1961. His flight lasted about 108 minutes." },
+      { category: "Going the distance", question: "About how long does sunlight take to reach Earth?", answers: ["8 seconds", "8 minutes", "8 hours", "8 days"], correct: 1, fact: "Sunlight travels roughly 150 million kilometers to Earth in about 8 minutes and 20 seconds." },
+      { category: "The final frontier", question: "Which spacecraft was the first to enter interstellar space?", answers: ["New Horizons", "Pioneer 10", "Voyager 1", "Cassini"], correct: 2, fact: "Voyager 1 crossed the heliopause in 2012, entering the space beyond the Sun's solar-wind bubble." }
+    ];
+    const $ = id => document.getElementById(id);
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion(focus = false) {
+      answered = false;
+      const item = questions[current];
+      $("question-number").textContent = String(current + 1).padStart(2, "0");
+      $("score").textContent = score;
+      $("category").textContent = item.category;
+      $("question").textContent = item.question;
+      $("feedback").replaceChildren();
+      $("feedback").hidden = true;
+      $("next").disabled = true;
+      $("next").textContent = current === questions.length - 1 ? "View results  →" : "Next question  →";
+      $("answers").replaceChildren();
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        const letter = document.createElement("span");
+        letter.className = "letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + index);
+        const label = document.createElement("span");
+        label.textContent = answer;
+        button.append(letter, label);
+        button.addEventListener("click", () => selectAnswer(index));
+        $("answers").append(button);
+      });
+      if (focus) $("question").focus();
+    }
+
+    function selectAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const correct = selected === item.correct;
+      if (correct) score++;
+      $("score").textContent = score;
+      if (correct) {
+        const readout = $("score").closest(".readout");
+        readout.classList.remove("bump");
+        void readout.offsetWidth;
+        readout.classList.add("bump");
+      }
+      $("progress").value = current + 1;
+      $("progress").textContent = `${current + 1} of 10`;
+      [...$("answers").children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) {
+          button.classList.add("correct");
+          button.querySelector(".letter").textContent = "✓";
+        } else if (index === selected) {
+          button.classList.add("wrong");
+          button.querySelector(".letter").textContent = "×";
+        }
+      });
+      const title = document.createElement("strong");
+      title.textContent = correct ? "Correct. Stellar work!" : `Not quite. The answer is ${item.answers[item.correct]}.`;
+      title.style.color = correct ? "var(--green)" : "var(--red)";
+      const explanation = document.createElement("p");
+      explanation.textContent = item.fact;
+      $("feedback").hidden = false;
+      $("feedback").append(title, explanation);
+      $("next").disabled = false;
+      $("next").focus();
+    }
+
+    $("next").addEventListener("click", () => {
+      if (!answered) return;
+      current++;
+      if (current < questions.length) {
+        renderQuestion(true);
+      } else {
+        $("quiz").hidden = true;
+        $("results").hidden = false;
+        const rank = score >= 8 ? ["🚀", "You're a cosmic explorer!", "Your knowledge is out of this world. The universe has a lot of wonders, and you know your way around."] :
+          score >= 5 ? ["🧑‍🚀", "A rising space cadet!", "You've got a solid launchpad. Keep that curiosity alive — your next discovery is just around the corner."] :
+          ["🌱", "Every explorer starts here.", "The best part of the universe? There's always more to discover. You've already taken the first step."];
+        $("emoji").textContent = rank[0];
+        $("result-title").textContent = rank[1];
+        $("result-message").textContent = rank[2];
+        $("result-score").replaceChildren(document.createTextNode(String(score)));
+        const total = document.createElement("span");
+        total.textContent = " / 10";
+        $("result-score").append(total);
+        $("result-title").focus();
+      }
+    });
+    $("restart").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      $("progress").value = 0;
+      $("progress").textContent = "0 of 10";
+      $("results").hidden = true;
+      $("quiz").hidden = false;
+      renderQuestion(true);
+    });
+    renderQuestion();
+  </script>
+</body>
+</html>
