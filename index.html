@@ -108,6 +108,7 @@
     .feedback p { margin: 0; color: var(--muted); }
     .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
     .hint { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .hint kbd { display: inline-block; min-width: 1.6em; padding: 0 4px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--option); color: inherit; font: 600 10px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center; }
     .primary { color: #fff; background: #8052cf; border: 1px solid #aa7deb; padding: 12px 18px; border-radius: 9px; font-weight: 600; font-size: 13px; white-space: nowrap; transition: background .2s, transform .2s; }
     .primary:not(:disabled):hover { background: #9565e4; transform: translateY(-1px); }
     .primary:disabled { opacity: .4; cursor: not-allowed; }
@@ -181,7 +182,7 @@
         <h2 id="question" tabindex="-1"></h2>
         <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
         <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
-        <div class="card-footer"><span class="hint">Take your time.<br>Even astronauts start somewhere.</span><button class="primary" id="next" disabled>Next question &nbsp; →</button></div>
+        <div class="card-footer"><span class="hint">Press <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> to answer,<br><kbd>Enter</kbd> for the next question.</span><button class="primary" id="next" disabled>Next question &nbsp; →</button></div>
       </div>
       <div id="results" class="result" hidden>
         <span class="emoji" id="emoji" aria-hidden="true"></span>
@@ -261,6 +262,7 @@
       item.answers.forEach((answer, index) => {
         const button = document.createElement("button");
         button.className = "answer";
+        button.setAttribute("aria-keyshortcuts", `${String.fromCharCode(65 + index)} ${index + 1}`);
         const letter = document.createElement("span");
         letter.className = "letter";
         letter.setAttribute("aria-hidden", "true");
@@ -344,6 +346,21 @@
       $("results").hidden = true;
       $("quiz").hidden = false;
       renderQuestion(true);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || $("quiz").hidden) return;
+      const key = event.key.toLowerCase();
+      if (!answered) {
+        const index = key.length === 1 ? Math.max("abcd".indexOf(key), "1234".indexOf(key)) : -1;
+        if (index >= 0) {
+          event.preventDefault();
+          selectAnswer(index);
+        }
+      } else if (key === "enter" && !event.target.closest("button")) {
+        // Focused buttons already activate on Enter natively; skipping them avoids advancing twice.
+        event.preventDefault();
+        $("next").click();
+      }
     });
     renderQuestion();
   </script>

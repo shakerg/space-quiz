@@ -12,6 +12,7 @@ A 10-question space exploration quiz in a single, dependency-free `index.html`.
 - Mission debrief on the results screen listing each missed question with your answer, the correct answer and the fact
 - Purple theme that follows your system's light/dark setting
 - Keyboard accessible, screen-reader friendly, and respects reduced-motion preferences
+- Keyboard shortcuts: press `A`–`D` or `1`–`4` to answer and `Enter` for the next question
 
 ## Run it
 
